@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>STUDY MODE</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090d18;
+  --panel:#121a2b;
+  --line:#26334b;
+  --text:#f2f5ff;
+  --muted:#8794ad;
+  --blue:#7da7ff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(ellipse at top,#182744 0%,var(--bg) 60%);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding:28px 18px 40px;
+}
+main { max-width:520px; margin:auto; }
+header { text-align:center; margin:20px 0 30px; }
+.brand {
+  letter-spacing:5px;
+  font-size:12px;
+  color:var(--blue);
+  font-weight:700;
+}
+h1 { font-size:32px; letter-spacing:3px; margin:12px 0 6px; }
+.subtitle { color:var(--muted); font-size:13px; }
+.panel {
+  background:rgba(18,26,43,.92);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:22px;
+  margin:15px 0;
+}
+.section-title {
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:2px;
+  font-weight:700;
+  margin-bottom:16px;
+}
+.timer {
+  font-size:68px;
+  font-weight:650;
+  letter-spacing:2px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  margin:18px 0 8px;
+}
+.phase { text-align:center; color:var(--blue); font-size:13px; }
+.progress {
+  height:5px;
+  background:#27334a;
+  border-radius:8px;
+  overflow:hidden;
+  margin:22px 0 8px;
+}
+#bar {
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#6e9bff,#9dc4ff);
+  transition:width .3s;
+}
+.controls { display:flex; gap:10px; margin-top:20px; }
+button {
+  border:1px solid var(--line);
+  background:#202d45;
+  color:var(--text);
+  border-radius:13px;
+  padding:14px 12px;
+  font-size:14px;
+  font-weight:650;
+  cursor:pointer;
+}
+button:active { transform:scale(.98); }
+.primary {
+  flex:1;
+  background:linear-gradient(135deg,#739cff,#527fe3);
+  color:#081329;
+  border:0;
+}
+.secondary { flex:1; }
+label { color:#cbd4e6; font-size:13px; }
+select,input[type=number] {
+  width:100%;
+  background:#0d1525;
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:12px;
+  border-radius:10px;
+  margin-top:8px;
+  font-size:14px;
+}
+.setting { margin:17px 0; }
+input[type=range] { width:100%; accent-color:var(--blue); }
+.small { font-size:12px; color:var(--muted); line-height:1.7; }
+#songs { margin-top:12px; }
+.song {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+.song button { padding:7px 10px; font-size:11px; }
+.status {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:16px;
+}
+footer { text-align:center; color:#59657b; font-size:10px; margin:28px 0; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">YOUR PERSONAL STUDY SPACE</div>
+  <h1>STUDY MODE</h1>
+  <div class="subtitle">FOCUS. RESET. REPEAT.</div>
+</header>
+
+<section class="panel">
+  <div class="section-title">CURRENT SESSION</div>
+  <div class="phase" id="phase">READY TO FOCUS</div>
+  <div class="timer" id="timer">25:00</div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="controls">
+    <button class="primary" id="start">START</button>
+    <button class="secondary" id="pause">PAUSE</button>
+    <button class="secondary" id="stop">STOP</button>
+  </div>
+  <div class="status" id="status">準備完了</div>
+</section>
+
+<section class="panel">
+  <div class="section-title">FOCUS SETTINGS</div>
+  <div class="setting">
+    <label for="minutes">集中時間（分）</label>
+    <input id="minutes" type="number" min="1" max="180" value="25">
+  </div>
+  <div class="setting">
+    <label for="nature">自然音</label>
+    <select id="nature">
+      <option value="rain">RAIN / 雨</option>
+      <option value="river">RIVER / 川</option>
+      <option value="wind">FOREST / 風</option>
+      <option value="ocean">OCEAN / 波</option>
+      <option value="night">NIGHT / 夜の虫</option>
+      <option value="brown">BROWN NOISE</option>
+    </select>
+  </div>
+  <div class="setting">
+    <label for="volume">自然音の音量</label>
+    <input id="volume" type="range" min="0" max="100" value="35">
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-title">BREAK MUSIC</div>
+  <label for="musicFiles">休憩で流す曲を追加</label>
+  <input id="musicFiles" type="file" accept="audio/*" multiple>
+  <div class="small">追加した曲からランダムに1曲ずつ再生します。全曲が流れるまで同じ曲は選ばれません。</div>
+  <div id="songs"></div>
+</section>
+
+<footer>STUDY MODE · VERSION 1.0</footer>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+let audioContext = null;
+let ambientNodes = [];
+let music = [];
+let bag = [];
+let lastSong = -1;
+let currentAudio = null;
+let phase = "ready";
+let paused = false;
+let deadline = 0;
+let remaining = 25 * 60;
+let total = remaining;
+let tick = null;
+let silenceDeadline = 0;
+let silenceRemaining = 5;
+let selectedSound = "rain";
+
+function context() {
+  if (!audioContext) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error("このブラウザは音声機能に対応していません");
+    audioContext = new AC();
+  }
+  if (audioContext.state === "suspended") audioContext.resume();
+  return audioContext;
+}
+
+function setStatus(s) { $("status").textContent = s; }
+
+function cue(start) {
+  const c = context();
+  const notes = start ? [523,659,784] : [784,659,523];
+  notes.forEach((freq,i) => {
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    const t = c.currentTime + i * .16;
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.13,t+.025);
+    gain.gain.exponentialRampToValueAtTime(.001,t+.35);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(t);
+    osc.stop(t+.37);
+  });
+}
+
+function stopAmbient() {
+  ambientNodes.forEach(n => {
+    try { n.stop(); } catch(e) {}
+    try { n.disconnect(); } catch(e) {}
+  });
+  ambientNodes = [];
+}
+
+function noiseBuffer(c, seconds=3) {
+  const buffer = c.createBuffer(1,c.sampleRate*seconds,c.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i=0;i<data.length;i++) data[i] = Math.random()*2-1;
+  return buffer;
+}
+
+function startAmbient() {
+  stopAmbient();
+  const c = context();
+  const source = c.createBufferSource();
+  source.buffer = noiseBuffer(c);
+  source.loop = true;
+
+  const filter = c.createBiquadFilter();
+  const gain = c.createGain();
+  const vol = Number($("volume").value)/100;
+
+  const settings = {
+    rain:[1300,"lowpass"],
+    river:[650,"lowpass"],
+    wind:[350,"lowpass"],
+    ocean:[500,"lowpass"],
+    night:[2600,"bandpass"],
+    brown:[180,"lowpass"]
+  };
+  const [freq,type] = settings[selectedSound] || settings.rain;
+  filter.type = type;
+  filter.frequency.value = freq;
+  gain.gain.value = vol * .22;
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(c.destination);
+  source.start();
+  ambientNodes.push(source,filter,gain);
+}
+
+function shuffleBag() {
+  bag = music.map((_,i)=>i);
+  for (let i=bag.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [bag[i],bag[j]]=[bag[j],bag[i]];
+  }
+  if (bag.length>1 && bag[bag.length-1]===lastSong) {
+    [bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
+  }
+}
+
+function nextSong() {
+  if (!music.length) {
+    setStatus("曲が未登録です。自然音のまま次の集中に進みます。");
+    startFocus();
+    return;
+  }
+  if (!bag.length) shuffleBag();
+  const index=bag.pop();
+  lastSong=index;
+  currentAudio=new Audio(music[index].url);
+  currentAudio.volume=.85;
+  phase="break";
+  $("phase").textContent="BREAK TIME";
+  setStatus("休憩中："+music[index].name);
+  currentAudio.onended=()=> {
+    currentAudio=null;
+    startSilence();
+  };
+  currentAudio.onerror=()=> {
+    currentAudio=null;
+    setStatus("曲を再生できませんでした。次の集中に進みます。");
+    startSilence();
+  };
+  currentAudio.play().catch(()=>setStatus("再生できません。STARTを押して再試行してください。"));
+}
+
+function startSilence() {
+  phase="silence";
+  silenceRemaining=5;
+  silenceDeadline=Date.now()+5000;
+  stopAmbient();
+  $("phase").textContent="SILENCE";
+  setStatus("5秒間の静かな時間");
+  runTick();
+}
+
+function startFocus() {
+  phase="focus";
+  paused=false;
+  remaining=total;
+  deadline=Date.now()+remaining*1000;
+  selectedSound=$("nature").value;
+  $("phase").textContent="FOCUS TIME";
+  setStatus("集中中 · "+selectedSound.toUpperCase());
+  cue(true);
+  startAmbient();
+  runTick();
+}
+
+function finishFocus() {
+  stopAmbient();
+  cue(false);
+  nextSong();
+}
+
+function runTick() {
+  clearInterval(tick);
+  tick=setInterval(update,250);
+  update();
+}
+
+function update() {
+  if (paused) return;
+  if (phase==="focus") {
+    remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    display(remaining);
+    $("bar").style.width=(100*(1-remaining/total))+"%";
+    if (remaining<=0) finishFocus();
+  } else if (phase==="silence") {
+    silenceRemaining=Math.max(0,Math.ceil((silenceDeadline-Date.now())/1000));
+    display(silenceRemaining);
+    $("bar").style.width=(100*(1-silenceRemaining/5))+"%";
+    if (silenceRemaining<=0) startFocus();
+  }
+}
+
+function display(sec) {
+  const m=Math.floor(sec/60);
+  const s=sec%60;
+  $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function start() {
+  try { context(); } catch(e) { setStatus(e.message); return; }
+  if (phase==="ready" || phase==="stopped") {
+    const mins=Math.max(1,Math.min(180,Number($("minutes").value)||25));
+    total=mins*60;
+    startFocus();
+  } else if (paused) {
+    paused=false;
+    if (phase==="focus") {
+      deadline=Date.now()+remaining*1000;
+      startAmbient();
+    } else if (phase==="break" && currentAudio) {
+      currentAudio.play().catch(()=>{});
+    } else if (phase==="silence") {
+      silenceDeadline=Date.now()+silenceRemaining*1000;
+    }
+    setStatus("再開しました");
+    runTick();
+  }
+}
+
+function pause() {
+  if (phase==="ready" || phase==="stopped" || paused) return;
+  if (phase==="focus") {
+    remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    stopAmbient();
+  } else if (phase==="break" && currentAudio) {
+    currentAudio.pause();
+  } else if (phase==="silence") {
+    silenceRemaining=Math.max(0,Math.ceil((silenceDeadline-Date.now())/1000));
+  }
+  paused=true;
+  clearInterval(tick);
+  setStatus("一時停止中");
+}
+
+function stop() {
+  clearInterval(tick);
+  stopAmbient();
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio=null;
+  }
+  phase="stopped";
+  paused=false;
+  remaining=Number($("minutes").value||25)*60;
+  display(remaining);
+  $("bar").style.width="0%";
+  $("phase").textContent="STOPPED";
+  setStatus("停止しました");
+}
+
+$("start").addEventListener("click",start);
+$("pause").addEventListener("click",pause);
+$("stop").addEventListener("click",stop);
+$("nature").addEventListener("change",()=>{
+  selectedSound=$("nature").value;
+  if (phase==="focus" && !paused) startAmbient();
+});
+$("volume").addEventListener("input",()=>{
+  if (phase==="focus" && !paused) startAmbient();
+});
+
+$("musicFiles").addEventListener("change",e=>{
+  music.forEach(m=>URL.revokeObjectURL(m.url));
+  music=Array.from(e.target.files||[]).map(file=>({
+    name:file.name,
+    url:URL.createObjectURL(file)
+  }));
+  bag=[];
+  $("songs").innerHTML="";
+  music.forEach((song,i)=>{
+    const row=document.createElement("div");
+    row.className="song";
+    const name=document.createElement("span");
+    name.textContent=(i+1)+". "+song.name;
+    row.appendChild(name);
+    $("songs").appendChild(row);
+  });
+  setStatus(music.length+"曲を登録しました");
+});
+
+display(remaining);
+})();
+</script>
+</body>
+</html>
